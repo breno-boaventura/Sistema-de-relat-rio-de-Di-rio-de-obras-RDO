@@ -51,6 +51,7 @@ export interface RDOData {
   atividades: string;
   ocorrencias: string;
   fotos: FotoItem[];
+  fotoCount?: number;
 }
 
 export const DEFAULT_EFETIVO: EfetivoItem[] = [

@@ -30,18 +30,22 @@ export const PhotoUploadSection: React.FC<PhotoUploadSectionProps> = ({
 
   const processFiles = async (files: FileList | File[]) => {
     if (!files || files.length === 0) return;
+    if (fotos.length >= 30) {
+      return;
+    }
     setIsProcessing(true);
 
     try {
       const newFotos: FotoItem[] = [];
       const defaultDateStr = getFormattedDate();
+      const remainingSlots = Math.max(0, 30 - fotos.length);
 
-      for (let i = 0; i < files.length; i++) {
+      for (let i = 0; i < files.length && newFotos.length < remainingSlots; i++) {
         const file = files[i];
         if (!file.type.startsWith('image/')) continue;
 
         try {
-          const compressedDataUrl = await compressImage(file, 1600, 0.82);
+          const compressedDataUrl = await compressImage(file, 1400, 0.78);
           newFotos.push({
             id: `foto_${Date.now()}_${i}_${Math.random().toString(36).substring(2, 6)}`,
             src: compressedDataUrl,

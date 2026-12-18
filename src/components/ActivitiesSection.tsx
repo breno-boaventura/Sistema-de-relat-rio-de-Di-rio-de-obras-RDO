@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { RecurringActivityItem } from '../types';
 import {
   getRecurringActivities,
@@ -25,12 +25,18 @@ interface ActivitiesSectionProps {
   value: string;
   onChange: (newValue: string) => void;
   showToast?: (msg: string) => void;
+  syncVersion?: number;
+  onRecurringActivitiesSynced?: (items: RecurringActivityItem[]) => void;
+  onRecurringSectorsSynced?: (sectors: string[]) => void;
 }
 
 export const ActivitiesSection: React.FC<ActivitiesSectionProps> = ({
   value,
   onChange,
   showToast,
+  syncVersion = 0,
+  onRecurringActivitiesSynced,
+  onRecurringSectorsSynced,
 }) => {
   const [recurringList, setRecurringList] = useState<RecurringActivityItem[]>(() =>
     getRecurringActivities()
@@ -51,16 +57,27 @@ export const ActivitiesSection: React.FC<ActivitiesSectionProps> = ({
   const [editingText, setEditingText] = useState('');
   const [editingSector, setEditingSector] = useState('');
 
+  useEffect(() => {
+    if (syncVersion > 0) {
+      setRecurringList(getRecurringActivities());
+      setSectors(getRecurringSectors());
+    }
+  }, [syncVersion]);
+
   const safeValue = value || '';
 
   const persistActivities = (updated: RecurringActivityItem[]) => {
-    setRecurringList(updated);
-    saveRecurringActivities(updated);
+    const bounded = updated.slice(0, 100);
+    setRecurringList(bounded);
+    saveRecurringActivities(bounded);
+    onRecurringActivitiesSynced?.(bounded);
   };
 
   const persistSectors = (updated: string[]) => {
-    setSectors(updated);
-    saveRecurringSectors(updated);
+    const bounded = updated.slice(0, 50);
+    setSectors(bounded);
+    saveRecurringSectors(bounded);
+    onRecurringSectorsSynced?.(bounded);
   };
 
   // Resolve o texto final formatado com setor (quando selecionado ou fixado na atividade)
@@ -141,6 +158,7 @@ export const ActivitiesSection: React.FC<ActivitiesSectionProps> = ({
     const defaults = resetRecurringSectors();
     setSectors(defaults);
     setActiveSector('');
+    onRecurringSectorsSynced?.(defaults);
     showToast?.('Setores padrão restaurados.');
   };
 
@@ -223,6 +241,7 @@ export const ActivitiesSection: React.FC<ActivitiesSectionProps> = ({
   const handleResetSuggestions = () => {
     const defaults = resetRecurringActivities();
     setRecurringList(defaults);
+    onRecurringActivitiesSynced?.(defaults);
     showToast?.('Sugestões padrão de atividades restauradas.');
   };
 

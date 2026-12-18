@@ -1,0 +1,287 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 1. Global Safety Net (Default-Deny Catch-All)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // 2. Reusable Hardened Primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isVerifiedUser() && request.auth.uid == userId;
+    }
+
+    // 3. Entity Validation Blueprints
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll(['uid', 'displayName', 'photoURL', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'displayName', 'photoURL', 'createdAt', 'updatedAt'])
+        && isValidId(data.uid)
+        && data.uid == userId
+        && data.uid == request.auth.uid
+        && data.displayName is string && data.displayName.size() <= 120
+        && data.photoURL is string && data.photoURL.size() <= 500
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidEfetivoList(listData) {
+      return listData is list
+        && listData.size() <= 50
+        && (
+          listData.size() == 0
+          || (
+            listData[0] is map
+            && listData[0].keys().hasAll(['id', 'funcao', 'qtd'])
+            && listData[0].keys().hasOnly(['id', 'funcao', 'qtd'])
+            && listData[0].id is string && listData[0].id.size() <= 64
+            && listData[0].funcao is string && listData[0].funcao.size() <= 100
+            && (listData[0].qtd is int || listData[0].qtd is float)
+            && listData[0].qtd >= 0 && listData[0].qtd <= 9999
+          )
+        );
+    }
+
+    function isValidRecurringActivitiesList(listData) {
+      return listData is list
+        && listData.size() <= 100
+        && (
+          listData.size() == 0
+          || (
+            listData[0] is map
+            && listData[0].keys().hasAll(['id', 'text'])
+            && listData[0].keys().hasOnly(['id', 'text', 'setor'])
+            && listData[0].id is string && listData[0].id.size() <= 64
+            && listData[0].text is string && listData[0].text.size() >= 1 && listData[0].text.size() <= 300
+            && (!('setor' in listData[0]) || (listData[0].setor is string && listData[0].setor.size() <= 80))
+          )
+        );
+    }
+
+    function isValidRecurringSectorsList(listData) {
+      return listData is list
+        && listData.size() <= 50
+        && (
+          listData.size() == 0
+          || (listData[0] is string && listData[0].size() >= 1 && listData[0].size() <= 80)
+        );
+    }
+
+    function isValidUserPreferences(data, userId) {
+      return data.keys().hasAll([
+          'ownerId', 'obra', 'engenheiro', 'crea',
+          'efetivoPadrao', 'recurringActivities', 'recurringSectors',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'obra', 'engenheiro', 'crea',
+          'efetivoPadrao', 'recurringActivities', 'recurringSectors',
+          'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.ownerId)
+        && data.ownerId == userId
+        && data.ownerId == request.auth.uid
+        && data.obra is string && data.obra.size() <= 200
+        && data.engenheiro is string && data.engenheiro.size() <= 150
+        && data.crea is string && data.crea.size() <= 100
+        && isValidEfetivoList(data.efetivoPadrao)
+        && isValidRecurringActivitiesList(data.recurringActivities)
+        && isValidRecurringSectorsList(data.recurringSectors)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidRDO(data, rdoId, userId) {
+      return data.keys().hasAll([
+          'id', 'ownerId', 'obra', 'data', 'engenheiro', 'crea',
+          'climaManha', 'climaTarde', 'praticabilidade',
+          'efetivo', 'atividades', 'ocorrencias', 'fotoCount',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'ownerId', 'obra', 'data', 'engenheiro', 'crea',
+          'climaManha', 'climaTarde', 'praticabilidade',
+          'efetivo', 'atividades', 'ocorrencias', 'fotoCount',
+          'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.id)
+        && data.id == rdoId
+        && isValidId(data.ownerId)
+        && data.ownerId == userId
+        && data.ownerId == request.auth.uid
+        && data.obra is string && data.obra.size() <= 200
+        && data.data is string && data.data.size() == 10 && data.data.matches('^\\d{4}-\\d{2}-\\d{2}$')
+        && data.engenheiro is string && data.engenheiro.size() <= 150
+        && data.crea is string && data.crea.size() <= 100
+        && data.climaManha is string && data.climaManha.size() <= 60
+        && data.climaTarde is string && data.climaTarde.size() <= 60
+        && data.praticabilidade is string && data.praticabilidade.size() <= 80
+        && isValidEfetivoList(data.efetivo)
+        && data.atividades is string && data.atividades.size() <= 15000
+        && data.ocorrencias is string && data.ocorrencias.size() <= 10000
+        && data.fotoCount is int && data.fotoCount >= 0 && data.fotoCount <= 30
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidRDOFoto(data, fotoId, rdoId, userId) {
+      return data.keys().hasAll([
+          'id', 'rdoId', 'ownerId', 'src', 'descricao', 'ordem', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'rdoId', 'ownerId', 'src', 'descricao', 'ordem', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.id)
+        && data.id == fotoId
+        && isValidId(data.rdoId)
+        && data.rdoId == rdoId
+        && isValidId(data.ownerId)
+        && data.ownerId == userId
+        && data.ownerId == request.auth.uid
+        && data.src is string && data.src.size() >= 1 && data.src.size() <= 900000
+        && data.descricao is string && data.descricao.size() <= 300
+        && data.ordem is int && data.ordem >= 0 && data.ordem <= 50
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // 4. Collection Rules
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId) && (resource == null || existing().uid == request.auth.uid);
+      allow list: if false;
+      allow create: if isOwner(userId)
+        && isValidId(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isOwner(userId)
+        && isValidId(userId)
+        && existing().uid == request.auth.uid
+        && isValidUserProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'photoURL', 'updatedAt']);
+      allow delete: if false;
+
+      match /preferences/{prefId} {
+        allow get: if isOwner(userId)
+          && isValidId(prefId)
+          && prefId == 'defaults'
+          && (resource == null || existing().ownerId == request.auth.uid);
+        allow list: if false;
+        allow create: if isOwner(userId)
+          && isValidId(prefId)
+          && prefId == 'defaults'
+          && isValidUserPreferences(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && (
+            exists(/databases/$(database)/documents/users/$(userId))
+            || existsAfter(/databases/$(database)/documents/users/$(userId))
+          );
+        allow update: if isOwner(userId)
+          && isValidId(prefId)
+          && prefId == 'defaults'
+          && existing().ownerId == request.auth.uid
+          && isValidUserPreferences(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && (
+            incoming().diff(existing()).affectedKeys().hasOnly(['obra', 'engenheiro', 'crea', 'updatedAt'])
+            || incoming().diff(existing()).affectedKeys().hasOnly(['efetivoPadrao', 'updatedAt'])
+            || incoming().diff(existing()).affectedKeys().hasOnly(['recurringActivities', 'recurringSectors', 'updatedAt'])
+            || incoming().diff(existing()).affectedKeys().hasOnly(['obra', 'engenheiro', 'crea', 'efetivoPadrao', 'recurringActivities', 'recurringSectors', 'updatedAt'])
+          );
+        allow delete: if false;
+      }
+
+      match /rdos/{rdoId} {
+        allow get: if isOwner(userId) && isValidId(rdoId) && (resource == null || existing().ownerId == request.auth.uid);
+        allow list: if isOwner(userId) && existing().ownerId == request.auth.uid;
+        allow create: if isOwner(userId)
+          && isValidId(rdoId)
+          && isValidRDO(incoming(), rdoId, userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && (
+            exists(/databases/$(database)/documents/users/$(userId))
+            || existsAfter(/databases/$(database)/documents/users/$(userId))
+          );
+        allow update: if isOwner(userId)
+          && isValidId(rdoId)
+          && existing().ownerId == request.auth.uid
+          && isValidRDO(incoming(), rdoId, userId)
+          && incoming().id == existing().id
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && (
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'obra', 'data', 'engenheiro', 'crea',
+              'climaManha', 'climaTarde', 'praticabilidade',
+              'efetivo', 'atividades', 'ocorrencias', 'fotoCount', 'updatedAt'
+            ])
+            || incoming().diff(existing()).affectedKeys().hasOnly(['fotoCount', 'updatedAt'])
+          );
+        allow delete: if isOwner(userId) && isValidId(rdoId) && existing().ownerId == request.auth.uid;
+
+        match /fotos/{fotoId} {
+          allow get: if isOwner(userId)
+            && isValidId(rdoId)
+            && isValidId(fotoId)
+            && (resource == null || existing().ownerId == request.auth.uid);
+          allow list: if isOwner(userId)
+            && existing().ownerId == request.auth.uid
+            && existing().rdoId == rdoId;
+          allow create: if isOwner(userId)
+            && isValidId(rdoId)
+            && isValidId(fotoId)
+            && isValidRDOFoto(incoming(), fotoId, rdoId, userId)
+            && incoming().createdAt == request.time
+            && incoming().updatedAt == request.time
+            && (
+              exists(/databases/$(database)/documents/users/$(userId)/rdos/$(rdoId))
+              || existsAfter(/databases/$(database)/documents/users/$(userId)/rdos/$(rdoId))
+            );
+          allow update: if isOwner(userId)
+            && isValidId(rdoId)
+            && isValidId(fotoId)
+            && existing().ownerId == request.auth.uid
+            && isValidRDOFoto(incoming(), fotoId, rdoId, userId)
+            && incoming().id == existing().id
+            && incoming().rdoId == existing().rdoId
+            && incoming().ownerId == existing().ownerId
+            && incoming().createdAt == existing().createdAt
+            && incoming().updatedAt == request.time
+            && incoming().diff(existing()).affectedKeys().hasOnly(['descricao', 'ordem', 'src', 'updatedAt']);
+          allow delete: if isOwner(userId)
+            && isValidId(rdoId)
+            && isValidId(fotoId)
+            && existing().ownerId == request.auth.uid;
+        }
+      }
+    }
+  }
+}

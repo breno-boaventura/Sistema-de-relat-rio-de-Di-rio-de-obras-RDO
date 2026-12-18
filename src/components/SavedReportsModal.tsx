@@ -28,6 +28,8 @@ interface SavedReportsModalProps {
   onExport: () => void;
   onImport: (file: File) => void;
   onQuickPrint: (rdo: RDOData) => void;
+  onDownloadPDF?: (rdo: RDOData) => Promise<void> | void;
+  isCloudSynced?: boolean;
 }
 
 export const SavedReportsModal: React.FC<SavedReportsModalProps> = ({
@@ -41,6 +43,8 @@ export const SavedReportsModal: React.FC<SavedReportsModalProps> = ({
   onExport,
   onImport,
   onQuickPrint,
+  onDownloadPDF,
+  isCloudSynced = false,
 }) => {
   const [searchTerm, setSearchTerm] = useState('');
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
@@ -90,7 +94,7 @@ export const SavedReportsModal: React.FC<SavedReportsModalProps> = ({
             <div>
               <h2 className="text-lg font-bold text-slate-900">Histórico de RDOs Salvos</h2>
               <p className="text-xs text-slate-500">
-                {savedList.length} relatório{savedList.length === 1 ? '' : 's'} armazenado{savedList.length === 1 ? '' : 's'} localmente
+                {savedList.length} relatório{savedList.length === 1 ? '' : 's'} {isCloudSynced ? 'sincronizado' : 'armazenado'}{savedList.length === 1 ? '' : 's'} {isCloudSynced ? 'na nuvem e no aparelho' : 'localmente'}
               </p>
             </div>
           </div>
@@ -228,7 +232,7 @@ export const SavedReportsModal: React.FC<SavedReportsModalProps> = ({
                           <span className="text-slate-400 block text-[10px] uppercase font-semibold">Fotos</span>
                           <span className="font-medium text-slate-800 flex items-center gap-1">
                             <ImageIcon className="h-3 w-3 text-slate-400" />
-                            {rdo.fotos?.length || 0} registro{(rdo.fotos?.length || 0) === 1 ? '' : 's'}
+                            {rdo.fotos?.length || rdo.fotoCount || 0} registro{(rdo.fotos?.length || rdo.fotoCount || 0) === 1 ? '' : 's'}
                           </span>
                         </div>
                       </div>
@@ -279,7 +283,11 @@ export const SavedReportsModal: React.FC<SavedReportsModalProps> = ({
                         type="button"
                         onClick={async () => {
                           try {
-                            await downloadRDOPDF(rdo);
+                            if (onDownloadPDF) {
+                              await onDownloadPDF(rdo);
+                            } else {
+                              await downloadRDOPDF(rdo);
+                            }
                           } catch (err) {
                             console.error('Erro ao baixar PDF:', err);
                           }
@@ -361,7 +369,11 @@ export const SavedReportsModal: React.FC<SavedReportsModalProps> = ({
         <div className="flex items-center justify-between border-t border-slate-200 bg-slate-50 px-6 py-3 text-xs text-slate-500">
           <div className="flex items-center gap-1">
             <Clock className="h-3.5 w-3.5 text-slate-400" />
-            <span>Os relatórios ficam salvos com segurança no seu navegador.</span>
+            <span>
+              {isCloudSynced
+                ? 'Sincronizado na sua conta Google com cópia local de segurança.'
+                : 'Os relatórios ficam salvos localmente no seu navegador.'}
+            </span>
           </div>
           <button
             type="button"
