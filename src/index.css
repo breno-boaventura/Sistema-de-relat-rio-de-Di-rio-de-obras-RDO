@@ -1,0 +1,72 @@
+@import "tailwindcss";
+
+/* Base variables matching original design with high polish */
+:root {
+  --primary: #1e3a8a;
+  --primary-hover: #1d4ed8;
+  --bg-body: #f8fafc;
+  --card-bg: #ffffff;
+  --border: #cbd5e1;
+  --text: #0f172a;
+  --text-muted: #64748b;
+}
+
+/* ========================================================
+   ESTILOS EXCLUSIVOS DE IMPRESSÃO (RELATÓRIO FINAL / PDF)
+   ======================================================== */
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 10mm 11mm 12mm 11mm;
+  }
+
+  html, body {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    max-width: 100% !important;
+    width: 100% !important;
+    font-size: 9.5pt !important;
+    line-height: 1.35 !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  /* Esconde controles interativos na impressão */
+  .no-print,
+  button,
+  .btn-upload,
+  .photo-upload-zone,
+  .btn-print,
+  .header-app,
+  header,
+  nav,
+  .print-hidden {
+    display: none !important;
+  }
+
+  /* Exibe o documento exclusivo de impressão */
+  .print-only {
+    display: block !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    box-shadow: none !important;
+    border: none !important;
+  }
+
+  .print-avoid-break {
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+    overflow: visible !important;
+  }
+
+  .print-photo-row {
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+    overflow: visible !important;
+  }
+}
+

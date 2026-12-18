@@ -1,0 +1,10 @@
+{
+  "name": "Sistema de Relatório Diário de Obra (RDO)",
+  "description": "Aplicativo de Diário de Obra com controle de efetivo, condições climáticas, registro fotográfico, histórico persistente e impressão técnica em A4.",
+  "requestFramePermissions": [
+    "camera"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

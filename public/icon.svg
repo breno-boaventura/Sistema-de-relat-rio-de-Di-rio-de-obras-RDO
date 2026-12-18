@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="100%" height="100%">
+  <defs>
+    <linearGradient id="bg-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1e3a8a" />
+      <stop offset="100%" stop-color="#0f172a" />
+    </linearGradient>
+    <linearGradient id="helmet-grad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#fde047" />
+      <stop offset="100%" stop-color="#d97706" />
+    </linearGradient>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="8" stdDeviation="12" flood-color="#000000" flood-opacity="0.35" />
+    </filter>
+  </defs>
+
+  <!-- Background Base -->
+  <rect width="512" height="512" rx="108" fill="url(#bg-grad)" />
+
+  <!-- Inner border ring -->
+  <rect x="16" y="16" width="480" height="480" rx="92" fill="none" stroke="#3b82f6" stroke-width="4" stroke-opacity="0.3" />
+
+  <!-- Clipboard Background -->
+  <g filter="url(#shadow)">
+    <!-- Board Base -->
+    <rect x="116" y="110" width="280" height="320" rx="20" fill="#ffffff" />
+    <rect x="130" y="160" width="252" height="250" rx="10" fill="#f8fafc" />
+
+    <!-- Clipboard Clip -->
+    <rect x="186" y="86" width="140" height="46" rx="10" fill="#334155" />
+    <circle cx="256" cy="104" r="10" fill="#ffffff" />
+
+    <!-- Document Lines / Checklist -->
+    <!-- Line 1 with Check -->
+    <circle cx="162" cy="195" r="12" fill="#10b981" />
+    <path d="M156 195 l4 4 l8 -8" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+    <rect x="190" y="190" width="160" height="10" rx="5" fill="#94a3b8" />
+
+    <!-- Line 2 with Check -->
+    <circle cx="162" cy="235" r="12" fill="#10b981" />
+    <path d="M156 235 l4 4 l8 -8" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+    <rect x="190" y="230" width="130" height="10" rx="5" fill="#94a3b8" />
+
+    <!-- Line 3 with Check -->
+    <circle cx="162" cy="275" r="12" fill="#10b981" />
+    <path d="M156 275 l4 4 l8 -8" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+    <rect x="190" y="270" width="170" height="10" rx="5" fill="#94a3b8" />
+
+    <!-- Line 4 -->
+    <circle cx="162" cy="315" r="12" fill="#3b82f6" />
+    <circle cx="162" cy="315" r="4" fill="#ffffff" />
+    <rect x="190" y="310" width="110" height="10" rx="5" fill="#cbd5e1" />
+  </g>
+
+  <!-- Construction Helmet Overlay -->
+  <g filter="url(#shadow)" transform="translate(160, 240)">
+    <!-- Helmet dome -->
+    <path d="M 15 130 C 15 40, 195 40, 195 130 Z" fill="url(#helmet-grad)" />
+    <!-- Helmet rib center -->
+    <path d="M 95 45 C 95 45, 105 40, 115 45 L 115 130 L 95 130 Z" fill="#b45309" opacity="0.3" />
+    <!-- Helmet rim / brim -->
+    <path d="M 0 128 C 0 120, 210 120, 210 128 L 210 138 C 210 144, 0 144, 0 138 Z" fill="#b45309" />
+    <!-- Helmet highlight crest -->
+    <ellipse cx="60" cy="80" rx="18" ry="8" fill="#ffffff" opacity="0.35" transform="rotate(-30 60 80)" />
+  </g>
+
+  <!-- RDO Badge Tag -->
+  <g filter="url(#shadow)">
+    <rect x="68" y="380" width="115" height="52" rx="14" fill="#1e3a8a" stroke="#ffffff" stroke-width="3" />
+    <text x="125" y="416" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="28" font-weight="900" fill="#ffffff" text-anchor="middle" letter-spacing="2">RDO</text>
+  </g>
+</svg>
